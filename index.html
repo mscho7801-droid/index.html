@@ -1455,6 +1455,110 @@
     }
     .stat-plus:hover:not(:disabled) { background: #2563eb; border-color: #fde047; }
     .stat-plus:disabled { background: #1e293b; border-color: #334155; color: #475569; cursor: not-allowed; box-shadow: none; }
+
+    .join-code-row {
+      display: flex;
+      gap: 6px;
+      margin-top: 8px;
+      align-items: center;
+    }
+    .join-code-input {
+      flex: 1;
+      background: #090d16;
+      border: 2px solid #334155;
+      color: #f8fafc;
+      font-family: monospace;
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 2px;
+      padding: 6px 10px;
+      text-transform: uppercase;
+      outline: none;
+    }
+    .join-code-input:focus { border-color: #facc15; }
+    .join-status {
+      font-size: 10px;
+      color: #94a3b8;
+      margin-top: 4px;
+      min-height: 14px;
+    }
+    .pvp-entry-btn {
+      width: 100%;
+      margin-top: 10px;
+      background: linear-gradient(90deg, #172554 0%, #1e1b4b 50%, #450a0a 100%);
+      border: 2px solid #ef4444;
+      color: #f8fafc;
+      font-weight: 900;
+      font-size: 14px;
+      padding: 12px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+      box-shadow: 0 4px 0 #090d16;
+    }
+    .pvp-entry-btn:hover { border-color: #fde047; filter: brightness(1.12); }
+    .pvp-teams {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 8px;
+    }
+    @media (max-width: 560px) { .pvp-teams { grid-template-columns: 1fr; } }
+    .pvp-team-box {
+      background: #0d121c;
+      border: 2px solid #334155;
+      padding: 8px;
+    }
+    .pvp-team-box.blue { border-color: #3b82f6; }
+    .pvp-team-box.red { border-color: #ef4444; }
+    .pvp-team-title {
+      font-size: 12px;
+      font-weight: 900;
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+    }
+    .pvp-team-box.blue .pvp-team-title { color: #60a5fa; }
+    .pvp-team-box.red .pvp-team-title { color: #f87171; }
+    .pvp-slot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      background: #141a28;
+      border: 1px solid #283246;
+      padding: 5px 8px;
+      margin-bottom: 5px;
+      font-size: 11px;
+    }
+    .pvp-slot:last-child { margin-bottom: 0; }
+    .pvp-mini-btn {
+      background: #1e293b;
+      border: 1px solid #475569;
+      color: #f8fafc;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 6px;
+      cursor: pointer;
+    }
+    .pvp-mini-btn:hover { border-color: #facc15; }
+    .pvp-hud-bar {
+      display: none;
+      align-items: center;
+      gap: 10px;
+      background: rgba(12, 16, 26, 0.94);
+      border: 2px solid #475569;
+      padding: 6px 16px;
+      font-size: 13px;
+      font-weight: 900;
+      color: #f8fafc;
+      box-shadow: 0 3px 0 #090d16;
+    }
+    .pvp-hud-bar.active { display: inline-flex; }
+    .pvp-score-blue { color: #60a5fa; }
+    .pvp-score-red { color: #f87171; }
+    .pvp-round-pill { color: #fde047; font-size: 11px; padding: 0 6px; }
 </style>
 </head>
 <body>
@@ -1510,6 +1614,11 @@
         </div>
 
         <div class="top-center">
+          <div class="pvp-hud-bar" id="pvp-hud-bar">
+            <span class="pvp-score-blue">청팀 <span id="pvp-score-blue">0</span></span>
+            <span class="pvp-round-pill">ROUND <span id="pvp-round-num">1</span></span>
+            <span class="pvp-score-red"><span id="pvp-score-red">0</span> 적팀</span>
+          </div>
           <div class="pixel-box stat-chip">
             <span class="label">WAVE</span>
             <span id="hud-wave">1</span>
@@ -1626,6 +1735,10 @@
           <span class="nm-enter">입장 &gt;</span>
         </div>
       </button>
+      <button class="pvp-entry-btn" id="btn-enter-pvp" type="button">
+        <span>PVP 모드 (최대 3ㄷ3)</span>
+        <span>입장 &gt;</span>
+      </button>
       <button class="codex-entry-btn" id="btn-enter-codex">
         <span>도감</span>
         <span>적 · 보스 보기 &gt;</span>
@@ -1687,6 +1800,11 @@
         </div>
         <button class="btn" id="btn-setup-copy-code">복사</button>
       </div>
+      <div class="join-code-row">
+        <input class="join-code-input" id="join-code-input" type="text" maxlength="8" placeholder="방 코드 입력" autocomplete="off">
+        <button class="btn primary" id="btn-join-room" type="button">참가</button>
+      </div>
+      <div class="join-status" id="join-status"></div>
       <div class="slot-list" id="setup-party-slots"></div>
 
       <div class="section-label">내 캐릭터</div>
@@ -1714,8 +1832,8 @@
         <button class="btn" id="btn-copy-code">복사</button>
       </div>
       <div style="display:flex; gap:6px; margin-top:8px;">
-        <input class="online-input" id="join-code-input" maxlength="6" placeholder="참가 코드 입력">
-        <button class="btn" id="btn-join-room" style="white-space:nowrap;">참가</button>
+        <input class="online-input" id="online-join-code-input" maxlength="8" placeholder="참가 코드 입력">
+        <button class="btn" id="btn-online-join-room" style="white-space:nowrap;">참가</button>
       </div>
       <div class="slot-list" id="online-slot-list">
         <div class="slot-item"><span>1P (방장)</span><span style="color:#4ade80;">버서커</span></div>
@@ -1781,6 +1899,41 @@
   </div>
 
   <!-- Compact Game Shop Modal (탭 + 아이콘 진열대 + 하단 구매 바) -->
+  <div class="overlay" id="screen-pvp-setup">
+    <div class="modal" style="width:min(680px, 100%);">
+      <div class="modal-header">
+        <h2>PVP 모드</h2>
+        <span>최대 3ㄷ3 · 거북이 없음 · 무한 점수</span>
+      </div>
+      <div class="section-label">방 코드 참가</div>
+      <div class="join-code-row" style="margin-top:0;">
+        <input class="join-code-input" id="pvp-join-input" type="text" maxlength="8" placeholder="방 코드 입력" autocomplete="off">
+        <button class="btn primary" id="btn-pvp-join" type="button">참가</button>
+      </div>
+      <div class="join-status" id="pvp-join-status"></div>
+
+      <div class="section-label">팀 구성 (각 팀 최대 3명)</div>
+      <div class="pvp-teams">
+        <div class="pvp-team-box blue">
+          <div class="pvp-team-title"><span>청팀 (BLUE)</span><span id="pvp-blue-count">1 / 3</span></div>
+          <div id="pvp-blue-slots"></div>
+        </div>
+        <div class="pvp-team-box red">
+          <div class="pvp-team-title"><span>적팀 (RED)</span><span id="pvp-red-count">1 / 3</span></div>
+          <div id="pvp-red-slots"></div>
+        </div>
+      </div>
+
+      <div class="section-label">내 캐릭터</div>
+      <div class="grid-2" id="pvp-char-grid"></div>
+
+      <div class="btn-row">
+        <button class="btn" id="btn-pvp-back" type="button">뒤로</button>
+        <button class="btn primary" id="btn-pvp-start" type="button">PVP 시작</button>
+      </div>
+    </div>
+  </div>
+
   <div class="overlay" id="screen-stats">
     <div class="modal stats-modal">
       <div class="modal-header" style="margin-bottom:8px; padding-bottom:8px;">
@@ -1901,6 +2054,22 @@
       noArmor: true,
       helmTrim: '#f97316',
       visorColor: '#fbbf24'
+    },
+    {
+      id: 'vampire',
+      name: '뱀파이어',
+      weaponLabel: '단검',
+      desc: '낮은 체력 · 공격 시 흡혈과 추가체력 저장. 피 빨기·박쥐화·갈증.',
+      stat: '체력 145 · 마나 110 · 흡혈 암살자',
+      baseHp: 145,
+      baseMp: 110,
+      dmg: 24,
+      reach: 64,
+      swingSpeed: 1.25,
+      knockback: 130,
+      lowHpBerserk: false,
+      helmTrim: '#be123c',
+      visorColor: '#fb7185'
     }
   ];
 
@@ -2168,7 +2337,16 @@
   let ctx = canvas.getContext('2d');
 
   const state = {
-    phase: 'title', // title | playing | paused | augment | gear | gameover
+    phase: 'title',
+    gameMode: 'normal',
+    pvpBlueSlots: [{ isHost: true, charId: 'berserker' }],
+    pvpRedSlots: [{ isHost: false, charId: 'berserker' }],
+    pvpScoreBlue: 0,
+    pvpScoreRed: 0,
+    pvpRound: 1,
+    pvpRoundOver: false,
+    pvpRoundTimer: 0,
+    pvpProjectiles: [], // title | playing | paused | augment | gear | gameover
     mode: 'solo', // solo | coop_local | online
     selectedCharacter: 'berserker',
     partySlots: [
@@ -2366,6 +2544,11 @@
       aimAngle: 0,
       buffTimer: 0,
       lavaTimer: 0,
+      overHp: 0,
+      batFormTimer: 0,
+      thirstTimer: 0,
+      thirstTick: 0,
+      batHitMap: new Map(),
       chargingAtk: false,
       atkCharge: 0,
       chargingBomb: false,
@@ -2940,6 +3123,21 @@
     return Math.PI - clamped;
   }
 
+  function healVampire(p, amount) {
+    if (!p || !p.alive || amount <= 0) return;
+    const amt = Math.max(1, Math.round(amount));
+    const maxOver = p.maxHp;
+    const space = Math.max(0, p.maxHp - p.hp);
+    const toHp = Math.min(space, amt);
+    p.hp += toHp;
+    const overflow = amt - toHp;
+    if (overflow > 0) {
+      p.overHp = Math.min(maxOver, (p.overHp || 0) + overflow);
+    }
+    spawnParticles(p.x, p.y - 26, 3, '#e11d48', 75, 0.25, 2, -45);
+    if (amt >= 3) addFloatText(p.x + (Math.random() - 0.5) * 14, p.y - 54, `+${amt}`, overflow > 0 ? '#fb7185' : '#4ade80', false);
+  }
+
   function startAttack(p, mode) {
     const weapon = getWeapon(p.weaponId);
     p.hitIds.clear();
@@ -2969,6 +3167,45 @@
         lava: p.lavaTimer > 0
       };
       sfx.swing(2);
+      return;
+    }
+    if (p.charId === 'vampire' && mode === 'combo') {
+      const emp = p.thirstTimer > 0;
+      p.attackPhase = 1;
+      p.attackDuration = emp ? 0.19 : 0.23;
+      p.attackTimer = p.attackDuration;
+      p._vampHit = false;
+      p.vx = p.facing * (emp ? 160 : 110);
+      sfx.swing(false);
+      return;
+    }
+    if (p.charId === 'vampire' && mode === 's1') {
+      if (p.mp < 22) return;
+      const emp = p.thirstTimer > 0;
+      p.mp -= 22;
+      p.s1Cooldown = (emp ? 3.8 : 4.8) * state.augMods.cdMul;
+      p.attackPhase = 4;
+      p.attackDuration = 0.34;
+      p.attackTimer = 0.34;
+      p._vampDrainDone = false;
+      p.vx = p.facing * (emp ? 240 : 175);
+      sfx.dash();
+      addFloatText(p.x, p.y - 60, emp ? '광혈 흡혈!' : '피 빨기!', '#fb7185', true);
+      return;
+    }
+    if (p.charId === 'vampire' && mode === 's2_fire') {
+      if (p.mp < 28) return;
+      const emp = p.thirstTimer > 0;
+      p.mp -= 28;
+      p.s2Cooldown = (emp ? 7.8 : 9.5) * state.augMods.cdMul;
+      p.batFormTimer = emp ? 5.8 : 4.2;
+      p.batHitMap = new Map();
+      p.grounded = false;
+      if (p.y > -22) p.y = -28;
+      spawnParticles(p.x, p.y - 24, 22, '#9f1239', 150, 0.45, 3, -40);
+      spawnParticles(p.x, p.y - 24, 14, '#18181b', 130, 0.4, 3, -20);
+      sfx.dash();
+      addFloatText(p.x, p.y - 62, emp ? '진홍 박쥐화!' : '박쥐화!', '#e11d48', true);
       return;
     }
     if (p.charId === 'golem' && mode === 's1') {
@@ -3187,6 +3424,38 @@
         p.demonTimer = Math.max(0, p.demonTimer - dt);
         if (Math.random() < dt * 18) spawnParticles(p.x + (Math.random() - 0.5) * 26, p.y - 24, 1, Math.random() < 0.5 ? '#e11d48' : '#a855f7', 40, 0.28, 3, -60);
       }
+      if (p.thirstTimer > 0) {
+        p.thirstTimer = Math.max(0, p.thirstTimer - dt);
+        p.thirstTick = (p.thirstTick || 0) + dt;
+        while (p.thirstTick >= 0.1) {
+          p.thirstTick -= 0.1;
+          if (p.alive && p.hp > 1) p.hp -= 1;
+        }
+        if (Math.random() < dt * 20) spawnParticles(p.x + (Math.random() - 0.5) * 26, p.y - 24, 1, Math.random() < 0.5 ? '#e11d48' : '#9f1239', 48, 0.3, 3, -55);
+      } else {
+        p.thirstTick = 0;
+      }
+      if (p.batFormTimer > 0) {
+        p.batFormTimer = Math.max(0, p.batFormTimer - dt);
+        if (!p.batHitMap) p.batHitMap = new Map();
+        for (const [eid, cd] of p.batHitMap.entries()) {
+          if (cd - dt <= 0) p.batHitMap.delete(eid);
+          else p.batHitMap.set(eid, cd - dt);
+        }
+        const emp = p.thirstTimer > 0;
+        const rad = emp ? 56 : 44;
+        const batDmg = Math.round(getPlayerDamage(p) * (emp ? 1.15 : 0.72));
+        for (const e of [...state.enemies]) {
+          if (!p.batHitMap.has(e.id) && Math.hypot(e.x - p.x, (e.y - e.h * 0.5) - (p.y - 18)) <= rad + e.w * 0.4) {
+            p.batHitMap.set(e.id, 0.28);
+            damageEnemy(e, batDmg, (e.x >= p.x ? 1 : -1) * 95, false, emp);
+            healVampire(p, Math.round(batDmg * (emp ? 0.40 : 0.22)));
+          }
+        }
+        if (p.batFormTimer <= 0) {
+          spawnParticles(p.x, p.y - 20, 14, '#881337', 110, 0.35, 3, -20);
+        }
+      }
       if (p.stunTimer > 0) {
         p.stunTimer = Math.max(0, p.stunTimer - dt);
         p.vx = 0;
@@ -3247,7 +3516,8 @@
       const inp = readPlayerInput(p);
       const baseMove = p.charId === 'golem' ? 138 : armor.speed;
       const spdStatMul = 1 + ((state.stats && state.stats.spd) || 0) * 0.01;
-      const moveSpeed = baseMove * state.augMods.speedMul * spdStatMul * (p.buffTimer > 0 ? 1.22 : 1.0) * (p.demonTimer > 0 ? 1.35 : 1.0);
+      const vampSpd = (p.batFormTimer > 0 ? 1.42 : 1.0) * (p.thirstTimer > 0 ? 1.52 : 1.0);
+      const moveSpeed = baseMove * state.augMods.speedMul * spdStatMul * vampSpd * (p.buffTimer > 0 ? 1.22 : 1.0) * (p.demonTimer > 0 ? 1.35 : 1.0);
 
       if (p.dashTimer > 0) {
         p.dashTimer -= dt;
@@ -3267,7 +3537,7 @@
         }
 
         // 스킬 사용 중(회전/파동/차징)에는 제자리에서 멈춤
-        const isUsingSkill = p.chargingWave || p.chargingAtk || p.chargingBomb || p.attackPhase === 4 || p.attackPhase === 5;
+        const isUsingSkill = p.chargingWave || p.chargingAtk || p.chargingBomb || (p.charId !== 'vampire' && (p.attackPhase === 4 || p.attackPhase === 5));
         if (isUsingSkill) {
           p.vx = 0;
         } else {
@@ -3298,6 +3568,17 @@
               });
               addFloatText(p.x, p.y - 54, '강화!', '#fde047', true);
               sfx.levelUp();
+            }
+          } else if (p.charId === 'vampire') {
+            if (p.mp >= 25) {
+              p.mp -= 25;
+              p.dashCooldown = 18.0 * state.augMods.cdMul;
+              p.thirstTimer = 10.0;
+              p.thirstTick = 0;
+              sfx.bossHorn();
+              state.shake = Math.max(state.shake, 4.5);
+              spawnParticles(p.x, p.y - 28, 26, '#e11d48', 165, 0.55, 3, -55);
+              addFloatText(p.x, p.y - 62, '갈증! (10초)', '#fb7185', true);
             }
           } else if (p.charId === 'golem') {
             if (!p.chargingBomb) {
@@ -3395,12 +3676,12 @@
           startAttack(p, 's2_fire');
         }
       } else if (p.attackTimer <= 0) {
-        const s2Cost = p.charId === 'mage' ? 35 : 30;
-        const s1Cost = p.charId === 'berserker' ? 20 : 25;
+        const s2Cost = p.charId === 'mage' ? 35 : (p.charId === 'vampire' ? 28 : 30);
+        const s1Cost = p.charId === 'berserker' ? 20 : (p.charId === 'vampire' ? 22 : 25);
         if ((inp.s2 || inp.s2Hold) && p.s2Cooldown <= 0 && p.mp >= s2Cost && !p.isAI) {
           p.dashTimer = 0;
           p.vx = 0;
-          if (p.charId === 'golem') {
+          if (p.charId === 'golem' || p.charId === 'vampire') {
             startAttack(p, 's2_fire');
           } else {
             pointerWorld.movedWhileCharge = false;
@@ -3431,7 +3712,49 @@
       if (p.attackTimer > 0) {
         p.attackTimer -= dt;
         const prog = 1 - Math.max(0, p.attackTimer / p.attackDuration);
-        if (p.charId === 'golem') {
+        if (p.charId === 'vampire') {
+          const emp = p.thirstTimer > 0;
+          if (p.attackPhase === 1 && !p._vampHit && prog >= 0.25) {
+            p._vampHit = true;
+            const reach = (emp ? 84 : 66) + state.augMods.reachBonus;
+            const dmg = Math.round(getPlayerDamage(p) * (emp ? 1.38 : 1.0));
+            let hitAny = false;
+            for (const e of [...state.enemies]) {
+              const dx = (e.x - p.x) * p.facing;
+              if (dx >= -14 && dx <= reach + e.w * 0.4 && Math.abs(e.y - p.y) <= 56 + e.h * 0.4) {
+                damageEnemy(e, dmg, p.facing * 130, false, emp);
+                healVampire(p, Math.round(dmg * (emp ? 0.36 : 0.18)));
+                hitAny = true;
+              }
+            }
+            if (hitAny) spawnParticles(p.x + p.facing * 44, p.y - 24, 6, '#e11d48', 110, 0.24, 3, -20);
+          } else if (p.attackPhase === 4 && !p._vampDrainDone && prog >= 0.3) {
+            p._vampDrainDone = true;
+            const reach = (emp ? 124 : 92) + state.augMods.reachBonus;
+            const dmg = Math.round(getPlayerDamage(p) * (emp ? 2.6 : 1.85));
+            let totalHeal = 0;
+            for (const e of [...state.enemies]) {
+              const dx = (e.x - p.x) * p.facing;
+              if (dx >= -26 && dx <= reach + e.w * 0.45 && Math.abs(e.y - p.y) <= 68 + e.h * 0.4) {
+                damageEnemy(e, dmg, -p.facing * 60, false, true);
+                totalHeal += Math.round(dmg * (emp ? 1.15 : 0.65));
+                for (let b = 0; b < 5; b++) {
+                  state.particles.push({
+                    x: e.x, y: e.y - 24 + (Math.random() - 0.5) * 18,
+                    vx: (p.x - e.x) * 3.8 + (Math.random() - 0.5) * 30,
+                    vy: (p.y - 24 - (e.y - 24)) * 3.8,
+                    life: 0.26, maxLife: 0.26, color: '#e11d48', size: 3, gravity: 0
+                  });
+                }
+              }
+            }
+            if (totalHeal > 0) {
+              healVampire(p, totalHeal);
+              sfx.xp();
+              state.shake = Math.max(state.shake, 4.5);
+            }
+          }
+        } else if (p.charId === 'golem') {
           if (p.attackPhase === 3 && prog >= 0.44 && prog <= 0.74) {
             if (!p._slammed3) {
               p._slammed3 = true;
@@ -3557,10 +3880,23 @@
         p.swingAngle = 2.46 + Math.sin(p.animTime * 2.8) * 0.035;
       }
 
-      // 물리
-      p.vy += GRAVITY * dt;
-      p.x += p.vx * dt;
-      p.y += p.vy * dt;
+      // 물리 (박쥐화 중에는 자유 비행)
+      if (p.batFormTimer > 0) {
+        let vDir = 0;
+        if (!p.isAI) {
+          if (keys.has('KeyW') || keys.has('ArrowUp') || keys.has('Space')) vDir -= 1;
+          if (keys.has('KeyS') || keys.has('ArrowDown')) vDir += 1;
+        }
+        if (vDir !== 0) p.vy = vDir * 240;
+        else p.vy = (-58 + Math.sin(state.time * 7 + p.idx) * 14 - p.y) * 2.5;
+        p.x += p.vx * dt;
+        p.y = Math.max(-240, Math.min(0, p.y + p.vy * dt));
+        p.grounded = p.y >= 0;
+      } else {
+        p.vy += GRAVITY * dt;
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+      }
       if (p.x < -WORLD_HALF + 28) p.x = -WORLD_HALF + 28;
       if (p.x > WORLD_HALF - 28) p.x = WORLD_HALF - 28;
 
@@ -3733,7 +4069,13 @@
     const lavaDefMul = (p.charId === 'golem' && p.lavaTimer > 0) ? 0.45 : 1.0;
     const defStatMul = Math.max(0.15, 1 - ((state.stats && state.stats.def) || 0) * 0.01);
     const finalDmg = Math.max(2, Math.round(amount * (1 - def) * lavaDefMul * defStatMul));
-    p.hp -= finalDmg;
+    if (p.overHp > 0) {
+      const abs = Math.min(p.overHp, finalDmg);
+      p.overHp -= abs;
+      p.hp -= (finalDmg - abs);
+    } else {
+      p.hp -= finalDmg;
+    }
     p.hurtFlash = 0.18;
     p.invuln = 0.65;
     p.vx = (p.x >= fromX ? 1 : -1) * 160;
@@ -5370,6 +5712,77 @@
       ctx.restore();
 
       ctx.restore();
+    } else if (p.charId === 'vampire') {
+      const thirst = p.thirstTimer > 0;
+      if (thirst) {
+        const tg = ctx.createRadialGradient(0, -24, 6, 0, -24, 38);
+        tg.addColorStop(0, 'rgba(225,29,72,0.34)');
+        tg.addColorStop(1, 'rgba(136,19,55,0)');
+        ctx.fillStyle = tg;
+        ctx.fillRect(-38, -62, 76, 76);
+      }
+      if (p.batFormTimer > 0) {
+        const tBat = state.time * 18;
+        for (let bi = 0; bi < 7; bi++) {
+          const ang = state.time * 5.2 + (bi / 7) * Math.PI * 2;
+          const bx = Math.round(Math.cos(ang) * (12 + (bi % 3) * 8));
+          const by = Math.round(-22 + Math.sin(ang * 1.4) * (10 + (bi % 2) * 7));
+          const wy = Math.round(Math.sin(tBat + bi * 1.3) * 5);
+          pxRect(bx - 10, by + wy, 6, 3, hurt ? '#fff' : (thirst ? '#881337' : '#27172b'));
+          pxRect(bx + 4, by + wy, 6, 3, hurt ? '#fff' : (thirst ? '#881337' : '#27172b'));
+          pxRect(bx - 4, by - 2, 8, 6, hurt ? '#fff' : '#09090b');
+          pxRect(bx - 3, by - 5, 2, 3, '#18181b');
+          pxRect(bx + 1, by - 5, 2, 3, '#18181b');
+          pxRect(bx - 2, by, 2, 2, thirst ? '#fde047' : '#fb7185');
+          pxRect(bx + 1, by, 2, 2, thirst ? '#fde047' : '#fb7185');
+        }
+      } else {
+        const isRun = p.anim === 'run';
+        const bob = isRun ? Math.abs(Math.sin(p.animTime * 13)) * -2 : Math.round(Math.sin(p.animTime * 3) * 1);
+        const legSwing = isRun ? Math.round(Math.sin(p.animTime * 13) * 6) : 0;
+        const capeSway = Math.round(Math.sin(p.animTime * 8) * 3) - (isRun ? 5 : 0);
+        // 흩날리는 흑적 뱀파이어 망토
+        pxRect(-15 + capeSway, -34 + bob, 11, 28, hurt ? '#fff' : '#18181b');
+        pxRect(-13 + capeSway, -32 + bob, 8, 24, hurt ? '#fff' : '#881337');
+        pxRect(-17 + capeSway, -14 + bob, 8, 11, hurt ? '#fff' : '#4c0519');
+        // 다리 & 가죽 부츠
+        pxRect(-5 - legSwing, -13, 5, 13, hurt ? '#fff' : '#1f2937');
+        pxRect(1 + legSwing, -13, 5, 13, hurt ? '#fff' : '#111827');
+        pxRect(-6 - legSwing, -4, 7, 4, '#09090b');
+        pxRect(1 + legSwing, -4, 7, 4, '#09090b');
+        // 고딕 조끼 & 진홍 크라바트
+        pxRect(-8, -32 + bob, 16, 20, hurt ? '#fff' : '#18181b');
+        pxRect(-5, -30 + bob, 10, 14, hurt ? '#eee' : '#3f1122');
+        pxRect(-2, -30 + bob, 4, 8, '#e11d48');
+        pxRect(-7, -14 + bob, 14, 2, '#9ca3af');
+        // 높게 선 뱀파이어 깃(칼라)
+        pxRect(-11, -40 + bob, 5, 10, '#18181b');
+        pxRect(-9, -39 + bob, 3, 8, '#be123c');
+        // 창백한 얼굴, 흑발, 루비 안광
+        pxRect(-7, -45 + bob, 14, 14, hurt ? '#fff' : '#f1f5f9');
+        pxRect(-8, -47 + bob, 16, 6, hurt ? '#fff' : '#09090b');
+        pxRect(-9, -43 + bob, 4, 7, '#09090b');
+        pxRect(0, -39 + bob, 3, 2, thirst ? '#fde047' : '#e11d48');
+        pxRect(4, -39 + bob, 3, 2, thirst ? '#fde047' : '#e11d48');
+        pxRect(2, -35 + bob, 2, 2, '#ffffff');
+        // 은빛·진홍 단검 찌르기
+        const thrustProg = (p.attackTimer > 0 && p.attackPhase === 1) ? (1 - Math.max(0, p.attackTimer / p.attackDuration)) : -1;
+        const thrustX = thrustProg >= 0 ? Math.round(Math.sin(thrustProg * Math.PI) * 20) : 0;
+        const drainGlow = p.attackTimer > 0 && p.attackPhase === 4;
+        pxRect(6 + thrustX, -24 + bob, 7, 5, '#18181b');
+        pxRect(11 + thrustX, -27 + bob, 3, 11, '#9ca3af');
+        pxRect(14 + thrustX, -23 + bob, 15, 3, hurt ? '#fff' : (thirst ? '#fb7185' : '#e2e8f0'));
+        pxRect(27 + thrustX, -22 + bob, 4, 1, '#f8fafc');
+        if (thrustProg >= 0.12 && thrustProg <= 0.8) {
+          pxRect(22 + thrustX, -25 + bob, 26, 7, 'rgba(225,29,72,0.45)');
+          pxRect(26 + thrustX, -23 + bob, 28, 3, '#fecdd3');
+        }
+        if (drainGlow) {
+          pxRect(10, -32 + bob, 36, 16, 'rgba(225,29,72,0.38)');
+          pxRect(18, -28 + bob, 28, 8, 'rgba(251,113,133,0.55)');
+        }
+      }
+      ctx.restore();
     } else if (p.charId === 'golem') {
       // 옆모습 거대 고릴라형 바위골렘 (명확히 드러난 앞머리 + 2분절 다리 + 3분절 긴 팔 + 돌던지기/땅굴 전용 모션)
       const lava = p.lavaTimer > 0;
@@ -6949,13 +7362,30 @@
       state.lastBossId = null;
     }
 
+    const isPvp = state.gameMode === 'pvp';
+    const pvpBar = document.getElementById('pvp-hud-bar');
+    if (pvpBar) pvpBar.classList.toggle('active', isPvp && state.phase !== 'title' && state.phase !== 'pvp_setup');
+    document.querySelectorAll('.top-center .stat-chip').forEach(el => { el.style.display = isPvp ? 'none' : ''; });
+    const statsBtnEl = document.getElementById('btn-open-stats');
+    if (statsBtnEl) statsBtnEl.style.display = isPvp ? 'none' : '';
+    const xpWrap = document.querySelector('.xp-wrap');
+    if (xpWrap) xpWrap.style.display = isPvp ? 'none' : '';
+    if (isPvp) {
+      const sb = document.getElementById('pvp-score-blue');
+      const sr = document.getElementById('pvp-score-red');
+      const rn = document.getElementById('pvp-round-num');
+      if (sb) sb.textContent = state.pvpScoreBlue;
+      if (sr) sr.textContent = state.pvpScoreRed;
+      if (rn) rn.textContent = state.pvpRound;
+    }
+
     // 1P (화면 왼쪽 상단 체력 + 마나)
     const p1 = state.players[0];
     if (p1) {
       const ch1 = getCharacter(p1.charId);
       const a1 = getArmor(p1.armorId);
       document.getElementById('p1-label').textContent = `1P ${ch1.name}`;
-      document.getElementById('p1-hp-text').textContent = p1.alive ? `${p1.hp} / ${p1.maxHp}` : `부활 ${Math.ceil(p1.reviveTimer)}초`;
+      document.getElementById('p1-hp-text').textContent = p1.alive ? (p1.overHp > 0 ? `${p1.hp} (+${Math.round(p1.overHp)}) / ${p1.maxHp}` : `${p1.hp} / ${p1.maxHp}`) : `부활 ${Math.ceil(p1.reviveTimer)}초`;
       document.getElementById('p1-hp-bar').style.width = `${Math.max(0, (p1.hp / p1.maxHp) * 100)}%`;
       document.getElementById('p1-mp-bar').style.width = `${Math.max(0, (p1.mp / p1.maxMp) * 100)}%`;
       document.getElementById('p1-mp-text').textContent = `MP ${Math.floor(p1.mp)}`;
@@ -6971,15 +7401,22 @@
 
       const isMage = p1.charId === 'mage';
       const isGolem = p1.charId === 'golem';
-      document.querySelector('#slot-atk .skill-name').textContent = isGolem ? '찍기' : (isMage ? '화염' : '베기');
-      document.querySelector('#slot-s1 .skill-name').textContent = isGolem ? '용암' : (isMage ? '정지' : '회전');
-      document.querySelector('#slot-s2 .skill-name').textContent = isGolem ? '땅굴' : (isMage ? '번개' : '파동');
-      document.querySelector('#slot-dash .skill-name').textContent = isGolem ? '자폭' : (isMage ? '강화' : '회피');
-      document.getElementById('p1-passive-text').textContent = p1.lavaTimer > 0
-        ? `용암 ${p1.lavaTimer.toFixed(1)}s`
-        : (p1.buffTimer > 0
-          ? `강화 ${p1.buffTimer.toFixed(1)}s`
-          : (ch1.lowHpBerserk ? `공격 +${Math.round((getBerserkMultiplier(p1) - 1) * 100)}%` : (isGolem ? '중장 암석' : '원거리')));
+      const isVamp = p1.charId === 'vampire';
+      document.querySelector('#slot-atk .skill-name').textContent = isVamp ? '찌르기' : (isGolem ? '찍기' : (isMage ? '화염' : '베기'));
+      document.querySelector('#slot-s1 .skill-name').textContent = isVamp ? '흡혈' : (isGolem ? '용암' : (isMage ? '정지' : '회전'));
+      document.querySelector('#slot-s2 .skill-name').textContent = isVamp ? '박쥐화' : (isGolem ? '땅굴' : (isMage ? '번개' : '파동'));
+      document.querySelector('#slot-dash .skill-name').textContent = isVamp ? '갈증' : (isGolem ? '자폭' : (isMage ? '강화' : '회피'));
+      document.getElementById('p1-passive-text').textContent = p1.thirstTimer > 0
+        ? `갈증 ${p1.thirstTimer.toFixed(1)}s`
+        : (p1.batFormTimer > 0
+          ? `박쥐화 ${p1.batFormTimer.toFixed(1)}s`
+          : (p1.lavaTimer > 0
+            ? `용암 ${p1.lavaTimer.toFixed(1)}s`
+            : (p1.buffTimer > 0
+              ? `강화 ${p1.buffTimer.toFixed(1)}s`
+              : (isVamp
+                ? (p1.overHp > 0 ? `추가체력 +${Math.round(p1.overHp)}` : '상시 흡혈')
+                : (ch1.lowHpBerserk ? `공격 +${Math.round((getBerserkMultiplier(p1) - 1) * 100)}%` : (isGolem ? '중장 암석' : '원거리'))))));
 
       setSlotCD('slot-s1', 'cd-s1', p1.s1Cooldown);
       setSlotCD('slot-s2', 'cd-s2', p1.s2Cooldown);
@@ -7039,6 +7476,19 @@
       g.fillStyle = '#2e236c'; g.fillRect(19, 8, 22, 5);
       g.fillStyle = '#eab308'; g.fillRect(19, 11, 22, 2);
       g.fillStyle = '#4338ca'; g.fillRect(24, 4, 12, 4);
+      return;
+    }
+    if (ch.id === 'vampire') {
+      g.fillStyle = '#18181b'; g.fillRect(16, 20, 28, 32);
+      g.fillStyle = '#881337'; g.fillRect(19, 22, 22, 28);
+      g.fillStyle = '#18181b'; g.fillRect(18, 12, 6, 14); g.fillRect(36, 12, 6, 14);
+      g.fillStyle = '#be123c'; g.fillRect(20, 14, 3, 11); g.fillRect(37, 14, 3, 11);
+      g.fillStyle = '#f1f5f9'; g.fillRect(22, 16, 16, 16);
+      g.fillStyle = '#09090b'; g.fillRect(20, 10, 20, 8);
+      g.fillStyle = '#e11d48'; g.fillRect(25, 22, 4, 2); g.fillRect(32, 22, 4, 2);
+      g.fillStyle = '#e11d48'; g.fillRect(28, 33, 4, 10);
+      g.fillStyle = '#e2e8f0'; g.fillRect(38, 32, 16, 3);
+      g.fillStyle = '#9ca3af'; g.fillRect(36, 29, 3, 9);
       return;
     }
     if (ch.id === 'golem') {
@@ -7149,6 +7599,8 @@
     state.phase = phase;
     document.getElementById('screen-start').classList.toggle('active', phase === 'title');
     document.getElementById('screen-codex').classList.toggle('active', phase === 'codex');
+    const pvpEl = document.getElementById('screen-pvp-setup');
+    if (pvpEl) pvpEl.classList.toggle('active', phase === 'pvp_setup');
     document.getElementById('screen-normal-setup').classList.toggle('active', phase === 'setup');
     document.getElementById('screen-pause').classList.toggle('active', phase === 'paused');
     const stEl = document.getElementById('screen-stats');
@@ -7264,8 +7716,8 @@
     });
     renderOnlineSlots();
   });
-  document.getElementById('btn-join-room').addEventListener('click', () => {
-    const code = (document.getElementById('join-code-input').value || '').trim().toUpperCase();
+  document.getElementById('btn-online-join-room').addEventListener('click', () => {
+    const code = (document.getElementById('online-join-code-input').value || '').trim().toUpperCase();
     if (code.length < 4) {
       document.getElementById('online-note').textContent = '유효한 방 코드를 입력하세요.';
       return;
@@ -7356,6 +7808,16 @@
 
     if (state.shake > 0) state.shake = Math.max(0, state.shake - rawDt * 24);
 
+    if (state.phase === 'playing' && state.gameMode === 'pvp') {
+      updatePvp(rawDt);
+      updateParticles(rawDt);
+      renderPvpScene();
+      updateHUD();
+      justPressed.clear();
+      touchJust.jump = touchJust.dash = touchJust.atk = touchJust.s1 = touchJust.s2 = false;
+      requestAnimationFrame(tick);
+      return;
+    }
     if (state.phase === 'playing') {
       if (state.hitstop > 0) {
         state.hitstop -= rawDt;
@@ -7551,7 +8013,7 @@
         tag.style.borderColor = '#38bdf8';
         tag.textContent = getCharacter(slot.charId).name;
         tag.addEventListener('click', () => {
-          slot.charId = slot.charId === 'berserker' ? 'mage' : (slot.charId === 'mage' ? 'golem' : 'berserker');
+          slot.charId = slot.charId === 'berserker' ? 'mage' : (slot.charId === 'mage' ? 'golem' : (slot.charId === 'golem' ? 'vampire' : 'berserker'));
           renderSetupPartySlots();
         });
         const rm = document.createElement('button');
@@ -8018,6 +8480,931 @@
       setPhase(state.prevPhaseForStats || 'playing');
     });
   }
+
+  const PVP_HALF = 560;
+  const CHAR_CYCLE = ['berserker', 'mage', 'golem', 'vampire'];
+  function nextCharId(id) {
+    const i = CHAR_CYCLE.indexOf(id);
+    return CHAR_CYCLE[(i + 1) % CHAR_CYCLE.length];
+  }
+  function charNameOf(id) {
+    const ch = CHARACTERS.find(c => c.id === id);
+    return ch ? ch.name : id;
+  }
+
+  function handleJoinRoom(inputId, statusId) {
+    const inp = document.getElementById(inputId);
+    const st = document.getElementById(statusId);
+    if (!inp || !st) return;
+    const code = (inp.value || '').trim().toUpperCase();
+    if (code.length < 4) {
+      st.style.color = '#f87171';
+      st.textContent = '4~8자리 방 코드를 입력하세요.';
+      return;
+    }
+    st.style.color = '#fde047';
+    st.textContent = `방 ${code} 연결 시도 중...`;
+    const ok = online.connect(code, 'guest', (msg) => {
+      st.style.color = online.connected ? '#4ade80' : '#fca5a5';
+      st.textContent = online.connected ? `방 ${code} 참가 완료` : `${msg} (온라인 서버 주소 미설정)`;
+    });
+    if (!ok && !online.hasServer()) {
+      st.style.color = '#fca5a5';
+      st.textContent = `코드 ${code} 입력됨 · 현재 오프라인 모드 (서버 미연결)`;
+    }
+  }
+
+  const btnJoinRoom = document.getElementById('btn-join-room');
+  if (btnJoinRoom) btnJoinRoom.addEventListener('click', () => handleJoinRoom('join-code-input', 'join-status'));
+  const btnPvpJoin = document.getElementById('btn-pvp-join');
+  if (btnPvpJoin) btnPvpJoin.addEventListener('click', () => handleJoinRoom('pvp-join-input', 'pvp-join-status'));
+
+  function renderPvpSetup() {
+    state.pvpBlueSlots[0].charId = state.selectedCharacter;
+    const renderTeam = (slots, containerId, countId, isBlue) => {
+      const box = document.getElementById(containerId);
+      const cnt = document.getElementById(countId);
+      if (!box || !cnt) return;
+      cnt.textContent = `${slots.length} / 3`;
+      box.innerHTML = '';
+      slots.forEach((sl, idx) => {
+        const row = document.createElement('div');
+        row.className = 'pvp-slot';
+        const label = sl.isHost ? `1P (나) · ${charNameOf(sl.charId)}` : `AI ${idx + 1} · ${charNameOf(sl.charId)}`;
+        const right = document.createElement('div');
+        right.style.cssText = 'display:flex; gap:4px;';
+        if (!sl.isHost) {
+          const cyc = document.createElement('button');
+          cyc.className = 'pvp-mini-btn';
+          cyc.type = 'button';
+          cyc.textContent = '변경';
+          cyc.onclick = () => { sl.charId = nextCharId(sl.charId); renderPvpSetup(); };
+          right.appendChild(cyc);
+          if (!isBlue ? slots.length > 1 : true) {
+            const del = document.createElement('button');
+            del.className = 'pvp-mini-btn';
+            del.type = 'button';
+            del.textContent = '제거';
+            del.onclick = () => { slots.splice(idx, 1); renderPvpSetup(); };
+            right.appendChild(del);
+          }
+        }
+        const span = document.createElement('span');
+        span.textContent = label;
+        row.appendChild(span);
+        row.appendChild(right);
+        box.appendChild(row);
+      });
+      if (slots.length < 3) {
+        const add = document.createElement('button');
+        add.className = 'pvp-mini-btn';
+        add.type = 'button';
+        add.style.cssText = 'width:100%; margin-top:4px; padding:4px;';
+        add.textContent = '+ AI 추가';
+        add.onclick = () => {
+          slots.push({ isHost: false, charId: CHAR_CYCLE[(slots.length + (isBlue ? 1 : 2)) % CHAR_CYCLE.length] });
+          renderPvpSetup();
+        };
+        box.appendChild(add);
+      }
+    };
+    renderTeam(state.pvpBlueSlots, 'pvp-blue-slots', 'pvp-blue-count', true);
+    renderTeam(state.pvpRedSlots, 'pvp-red-slots', 'pvp-red-count', false);
+    renderLoadoutGrids('pvp-char-grid');
+  }
+
+  function spawnPvpRound() {
+    state.players = [];
+    state.enemies = [];
+    state.enemyProjectiles = [];
+    state.pvpProjectiles = [];
+    state.particles = [];
+    state.floatTexts = [];
+    state.frostRings = [];
+    state.fireballs = [];
+    state.lightningBolts = [];
+    state.pvpRoundOver = false;
+    state.pvpRoundTimer = 0;
+
+    state.pvpBlueSlots.forEach((sl, i) => {
+      const p = createPlayer(i, -240 - i * 56, !sl.isHost);
+      p.charId = sl.isHost ? state.selectedCharacter : sl.charId;
+      p.maxHp = calcMaxHp(p);
+      p.hp = p.maxHp;
+      p.mp = p.maxMp;
+      p.overHp = 0;
+      p.facing = 1;
+      p.team = 'blue';
+      p.pvpAtkCd = 0.2;
+      state.players.push(p);
+    });
+    state.pvpRedSlots.forEach((sl, i) => {
+      const p = createPlayer(10 + i, 240 + i * 56, true);
+      p.charId = sl.charId;
+      p.maxHp = calcMaxHp(p);
+      p.hp = p.maxHp;
+      p.mp = p.maxMp;
+      p.overHp = 0;
+      p.facing = -1;
+      p.team = 'red';
+      p.pvpAtkCd = 0.2;
+      state.players.push(p);
+    });
+    showBanner(`ROUND ${state.pvpRound}`, 1.4);
+  }
+
+  function startPvpMatch() {
+    state.gameMode = 'pvp';
+    state.pvpScoreBlue = 0;
+    state.pvpScoreRed = 0;
+    state.pvpRound = 1;
+    state.stats = { hp: 0, def: 0, atk: 0, mag: 0, gold: 0, spd: 0 };
+    state.statPoints = 0;
+    state.level = 1;
+    spawnPvpRound();
+    setPhase('playing');
+    updateHUD();
+  }
+
+  function pvpHitTarget(attacker, target, rawDmg, knockX) {
+    if (!target || !target.alive || target.team === attacker.team || target.invuln > 0) return false;
+    const dmg = Math.max(2, Math.round(rawDmg));
+    if (target.overHp > 0) {
+      const abs = Math.min(target.overHp, dmg);
+      target.overHp -= abs;
+      target.hp -= (dmg - abs);
+    } else {
+      target.hp -= dmg;
+    }
+    target.hurtFlash = 0.16;
+    target.invuln = 0.16;
+    target.vx = knockX;
+    if (Math.abs(knockX) >= 210 && target.batFormTimer <= 0 && target.grounded) {
+      target.vy = -150;
+      target.grounded = false;
+    }
+    if (dmg >= 38) state.shake = Math.max(state.shake || 0, 6);
+    addFloatText(target.x, target.y - 48, `-${dmg}`, target.team === 'blue' ? '#93c5fd' : '#fca5a5', dmg >= 38);
+    spawnParticles(target.x, target.y - 26, dmg >= 38 ? 10 : 6, target.team === 'blue' ? '#60a5fa' : '#f87171', 150, 0.28, 3, 210);
+    sfx.hit(dmg >= 38);
+    if (attacker.charId === 'vampire') {
+      const ls = attacker.thirstTimer > 0 ? 0.36 : 0.18;
+      healVampire(attacker, Math.round(dmg * ls));
+      spawnParticles((target.x + attacker.x) * 0.5, target.y - 28, 5, '#e11d48', 75, 0.25, 3, 40);
+    }
+    if (target.hp <= 0) {
+      target.hp = 0;
+      target.alive = false;
+      state.shake = Math.max(state.shake || 0, 10);
+      spawnParticles(target.x, target.y - 24, 24, target.team === 'blue' ? '#3b82f6' : '#ef4444', 210, 0.55, 4, 250);
+      sfx.kill();
+    }
+    return true;
+  }
+
+  function triggerPvpSkill(p, slot) {
+    const ch = getCharacter(p.charId);
+    let dmg = Math.round(ch.dmg * (p.buffTimer > 0 ? 1.45 : 1.0) * (p.lavaTimer > 0 ? 1.6 : 1.0) * (p.thirstTimer > 0 ? 1.38 : 1.0));
+    if (p.charId === 'berserker') {
+      const missPct = Math.max(0, 1 - p.hp / Math.max(1, p.maxHp));
+      dmg = Math.round(dmg * (1 + missPct * 0.95));
+    }
+    if (slot === 'atk') {
+      if (p.pvpAtkCd > 0) return;
+      if (p.charId === 'berserker') {
+        p.comboStep = (p.comboTimer > 0 && p.comboStep >= 1 && p.comboStep < 3) ? (p.comboStep + 1) : 1;
+        p.comboTimer = 1.05;
+        const dur = p.comboStep === 3 ? 0.42 : 0.28;
+        p.pvpAtkCd = p.comboStep === 3 ? 0.48 : 0.31;
+        p.attackPhase = p.comboStep;
+        p.attackDuration = dur;
+        p.attackTimer = dur;
+        p.anim = 'attack';
+        if (p.grounded) p.vx = p.facing * (p.comboStep === 3 ? 210 : 140);
+        sfx.swing(p.comboStep === 3);
+        const reach = p.comboStep === 3 ? 96 : 84;
+        const hitDmg = p.comboStep === 3 ? Math.round(dmg * 1.35) : dmg;
+        for (const t of state.players) {
+          if (t.alive && t.team !== p.team && (t.x - p.x) * p.facing >= -16 && Math.abs(t.x - p.x) <= reach && Math.abs(t.y - p.y) <= 74) {
+            pvpHitTarget(p, t, hitDmg, p.facing * (p.comboStep === 3 ? 270 : 175));
+          }
+        }
+      } else if (p.charId === 'mage') {
+        p.pvpAtkCd = 0.36;
+        p.attackPhase = 1;
+        p.attackDuration = 0.28;
+        p.attackTimer = 0.28;
+        p.anim = 'attack';
+        sfx.swing(false);
+        state.pvpProjectiles.push({
+          x: p.x + p.facing * 24, y: p.y - 28, vx: p.facing * 410, vy: 0,
+          dmg, owner: p, team: p.team, kind: 'fire', life: 1.5, rot: 0
+        });
+      } else if (p.charId === 'golem') {
+        p.pvpAtkCd = 0.58;
+        p.attackPhase = 3;
+        p.attackDuration = 0.46;
+        p.attackTimer = 0.46;
+        p.anim = 'attack';
+        sfx.slam();
+        state.shake = Math.max(state.shake || 0, 5);
+        spawnParticles(p.x + p.facing * 44, -4, 10, p.lavaTimer > 0 ? '#f97316' : '#a8a29e', 140, 0.3, 3, 240);
+        for (const t of state.players) {
+          if (t.alive && t.team !== p.team && (t.x - p.x) * p.facing >= -20 && Math.abs(t.x - p.x) <= 94 && Math.abs(t.y - p.y) <= 72) {
+            pvpHitTarget(p, t, dmg, p.facing * 230);
+          }
+        }
+      } else {
+        p.pvpAtkCd = 0.24;
+        p.attackPhase = 1;
+        p.attackDuration = 0.22;
+        p.attackTimer = 0.22;
+        p.anim = 'attack';
+        if (p.grounded && p.batFormTimer <= 0) p.vx = p.facing * 125;
+        sfx.swing(false);
+        spawnParticles(p.x + p.facing * 32, p.y - 24, 4, '#fb7185', 90, 0.16, 2, 40);
+        for (const t of state.players) {
+          if (t.alive && t.team !== p.team && (t.x - p.x) * p.facing >= -14 && Math.abs(t.x - p.x) <= 78 && Math.abs(t.y - p.y) <= 68) {
+            pvpHitTarget(p, t, dmg, p.facing * 145);
+          }
+        }
+      }
+    } else if (slot === 's1' && p.s1Cooldown <= 0 && p.mp >= 22) {
+      p.mp -= 22;
+      p.s1Cooldown = p.charId === 'vampire' ? 4.8 : 7.5;
+      if (p.charId === 'vampire') {
+        p.attackPhase = 4; p.attackTimer = 0.36; p.attackDuration = 0.36; p.anim = 'attack';
+        spawnParticles(p.x + p.facing * 22, p.y - 26, 12, '#e11d48', 130, 0.34, 3, 60);
+        for (const t of state.players) {
+          if (t.alive && t.team !== p.team && Math.abs(t.x - p.x) <= (p.thirstTimer > 0 ? 124 : 96)) {
+            const hd = Math.round(dmg * (p.thirstTimer > 0 ? 2.2 : 1.7));
+            if (pvpHitTarget(p, t, hd, -p.facing * 60)) healVampire(p, Math.round(hd * (p.thirstTimer > 0 ? 0.95 : 0.6)));
+          }
+        }
+        addFloatText(p.x, p.y - 60, '피 빨기!', '#fb7185', true);
+      } else if (p.charId === 'golem') {
+        p.lavaTimer = 5.0;
+        p.attackPhase = 5; p.attackTimer = 0.32; p.attackDuration = 0.32; p.anim = 'attack';
+        spawnParticles(p.x, p.y - 30, 18, '#fb923c', 160, 0.45, 4, 150);
+        addFloatText(p.x, p.y - 60, '용암 바위!', '#fb923c', true);
+      } else if (p.charId === 'mage') {
+        p.attackPhase = 4; p.attackTimer = 0.38; p.attackDuration = 0.38; p.anim = 'attack';
+        state.frostRings.push({ x: p.x, r: 155, life: 0.52, maxLife: 0.52, color: 'frost' });
+        for (const t of state.players) {
+          if (t.alive && t.team !== p.team && Math.abs(t.x - p.x) <= 155) {
+            t.stunTimer = 2.0;
+            addFloatText(t.x, t.y - 60, '정지!', '#7dd3fc', true);
+          }
+        }
+      } else {
+        p.attackPhase = 4; p.attackTimer = 0.48; p.attackDuration = 0.48; p.anim = 'attack';
+        state.shake = Math.max(state.shake || 0, 5);
+        for (const t of state.players) {
+          if (t.alive && t.team !== p.team && Math.abs(t.x - p.x) <= 104) pvpHitTarget(p, t, dmg * 1.45, (t.x >= p.x ? 1 : -1) * 260);
+        }
+      }
+      sfx.slam();
+    } else if (slot === 's2' && p.s2Cooldown <= 0 && p.mp >= 28) {
+      p.mp -= 28;
+      p.s2Cooldown = 9.0;
+      if (p.charId === 'vampire') {
+        p.batFormTimer = p.thirstTimer > 0 ? 5.8 : 4.2;
+        p.grounded = false; if (p.y > -22) p.y = -28;
+        spawnParticles(p.x, p.y - 24, 18, '#9f1239', 160, 0.42, 4, 80);
+        addFloatText(p.x, p.y - 60, '박쥐화!', '#e11d48', true);
+      } else if (p.charId === 'mage') {
+        p.attackPhase = 5; p.attackTimer = 0.42; p.attackDuration = 0.42; p.anim = 'attack';
+        state.shake = Math.max(state.shake || 0, 7);
+        const foes = state.players.filter(t => t.alive && t.team !== p.team).slice(0, 2);
+        foes.forEach(t => {
+          state.lightningBolts.push({ x: t.x, life: 0.34, maxLife: 0.34, power: 1.2 });
+          spawnParticles(t.x, t.y - 24, 12, '#fef08a', 170, 0.3, 3, 200);
+          pvpHitTarget(p, t, dmg * 1.9, (t.x >= p.x ? 1 : -1) * 160);
+        });
+      } else {
+        p.attackPhase = p.charId === 'golem' ? 1 : 3;
+        p.attackTimer = 0.4; p.attackDuration = 0.4; p.anim = 'attack';
+        state.pvpProjectiles.push({
+          x: p.x + p.facing * 28, y: p.y - 28, vx: p.facing * 440, vy: 0,
+          dmg: Math.round(dmg * 1.75), owner: p, team: p.team,
+          kind: p.charId === 'golem' ? 'boulder' : 'wave',
+          lava: p.lavaTimer > 0, dir: p.facing, life: 1.6, rot: 0
+        });
+      }
+      sfx.bossHorn();
+    } else if (slot === 'dash' && p.dashCooldown <= 0) {
+      if (p.charId === 'vampire' && p.mp >= 25) {
+        p.mp -= 25; p.dashCooldown = 18.0; p.thirstTimer = 10.0; p.thirstTick = 0;
+        spawnParticles(p.x, p.y - 28, 22, '#e11d48', 180, 0.48, 4, 90);
+        addFloatText(p.x, p.y - 60, '갈증! (10초)', '#fb7185', true);
+      } else if (p.charId === 'mage' && p.mp >= 30) {
+        p.mp -= 30; p.dashCooldown = 14.0;
+        p.attackPhase = 4; p.attackTimer = 0.34; p.attackDuration = 0.34; p.anim = 'attack';
+        state.players.filter(a => a.alive && a.team === p.team).forEach(a => {
+          a.buffTimer = 6.0;
+          spawnParticles(a.x, a.y - 24, 12, '#fde047', 120, 0.4, 3, 60);
+        });
+        addFloatText(p.x, p.y - 60, '강화!', '#fde047', true);
+      } else if (p.charId === 'golem' && p.hp > 60) {
+        p.dashCooldown = 9.0; p.hp = Math.max(50, p.hp - 50);
+        p.attackPhase = 5; p.attackTimer = 0.48; p.attackDuration = 0.48; p.anim = 'attack';
+        state.shake = Math.max(state.shake || 0, 12);
+        for (const t of state.players) {
+          if (t.alive && t.team !== p.team && Math.abs(t.x - p.x) <= 145) pvpHitTarget(p, t, 95, (t.x >= p.x ? 1 : -1) * 300);
+        }
+        state.frostRings.push({ x: p.x, r: 145, life: 0.46, maxLife: 0.46, color: 'bomb' });
+        spawnParticles(p.x, p.y - 20, 26, '#f97316', 230, 0.5, 4, 240);
+        sfx.slam();
+      } else if (p.charId === 'berserker') {
+        p.dashTimer = 0.18; p.dashCooldown = 1.1; p.invuln = 0.24; p.vx = p.facing * 590; p.anim = 'dash';
+        spawnParticles(p.x, p.y - 10, 8, '#cbd5e1', 90, 0.22, 3, 40);
+        sfx.dash();
+      }
+    }
+  }
+
+  function updatePvp(dt) {
+    if (state.pvpRoundOver) {
+      state.pvpRoundTimer -= dt;
+      if (state.pvpRoundTimer <= 0) {
+        state.pvpRound++;
+        spawnPvpRound();
+      }
+      return;
+    }
+
+    for (const p of state.players) {
+      p.animTime += dt;
+      if (p.invuln > 0) p.invuln = Math.max(0, p.invuln - dt);
+      if (p.hurtFlash > 0) p.hurtFlash = Math.max(0, p.hurtFlash - dt);
+      if (p.pvpAtkCd > 0) p.pvpAtkCd = Math.max(0, p.pvpAtkCd - dt);
+      if (p.comboTimer > 0) { p.comboTimer = Math.max(0, p.comboTimer - dt); if (p.comboTimer <= 0) p.comboStep = 0; }
+      if (p.s1Cooldown > 0) p.s1Cooldown = Math.max(0, p.s1Cooldown - dt);
+      if (p.s2Cooldown > 0) p.s2Cooldown = Math.max(0, p.s2Cooldown - dt);
+      if (p.dashCooldown > 0) p.dashCooldown = Math.max(0, p.dashCooldown - dt);
+      if (p.dashTimer > 0) p.dashTimer = Math.max(0, p.dashTimer - dt);
+      if (p.attackTimer > 0) {
+        p.attackTimer = Math.max(0, p.attackTimer - dt);
+        if (p.attackTimer <= 0) p.attackPhase = 0;
+      }
+      if (p.lavaTimer > 0) {
+        p.lavaTimer = Math.max(0, p.lavaTimer - dt);
+        if (Math.random() < dt * 10) spawnParticles(p.x + (Math.random() - 0.5) * 30, p.y - 12 - Math.random() * 28, 1, '#fb923c', 45, 0.3, 2, -60);
+      }
+      if (p.buffTimer > 0) {
+        p.buffTimer = Math.max(0, p.buffTimer - dt);
+        if (Math.random() < dt * 6) spawnParticles(p.x + (Math.random() - 0.5) * 26, p.y - 16 - Math.random() * 26, 1, '#fde047', 40, 0.28, 2, -40);
+      }
+      if (!p.alive) continue;
+      p.mp = Math.min(p.maxMp, p.mp + dt * 11);
+
+      if (p.thirstTimer > 0) {
+        p.thirstTimer = Math.max(0, p.thirstTimer - dt);
+        p.thirstTick = (p.thirstTick || 0) + dt;
+        while (p.thirstTick >= 0.1) { p.thirstTick -= 0.1; if (p.hp > 1) p.hp -= 1; }
+        if (Math.random() < dt * 11) spawnParticles(p.x + (Math.random() - 0.5) * 24, p.y - 14 - Math.random() * 28, 1, '#e11d48', 50, 0.3, 2, -45);
+      }
+      if (p.batFormTimer > 0) {
+        p.batFormTimer = Math.max(0, p.batFormTimer - dt);
+        if (!p.batHitMap) p.batHitMap = new Map();
+        for (const [eid, cd] of p.batHitMap.entries()) {
+          if (cd - dt <= 0) p.batHitMap.delete(eid);
+          else p.batHitMap.set(eid, cd - dt);
+        }
+        for (const t of state.players) {
+          if (t.alive && t.team !== p.team && !p.batHitMap.has(t.idx) && Math.hypot(t.x - p.x, t.y - p.y) <= 52) {
+            p.batHitMap.set(t.idx, 0.3);
+            pvpHitTarget(p, t, p.thirstTimer > 0 ? 28 : 18, (t.x >= p.x ? 1 : -1) * 100);
+          }
+        }
+      }
+      if (p.stunTimer > 0) {
+        p.stunTimer = Math.max(0, p.stunTimer - dt);
+        p.vx = 0; p.anim = 'idle';
+        continue;
+      }
+
+      const spd = (p.charId === 'golem' ? 145 : 225) * (p.batFormTimer > 0 ? 1.42 : 1.0) * (p.thirstTimer > 0 ? 1.5 : 1.0) * (p.buffTimer > 0 ? 1.22 : 1.0);
+      if (p.isAI) {
+        let foe = null, best = Infinity;
+        for (const t of state.players) {
+          if (t.alive && t.team !== p.team) {
+            const d = Math.abs(t.x - p.x);
+            if (d < best) { best = d; foe = t; }
+          }
+        }
+        if (foe) {
+          if (p.attackTimer <= 0 && p.dashTimer <= 0) p.facing = foe.x >= p.x ? 1 : -1;
+          const want = p.charId === 'mage' ? 190 : 58;
+          if (p.dashTimer <= 0 && p.attackTimer <= 0.05) {
+            if (best > want) p.vx = p.facing * spd * 0.85;
+            else p.vx *= Math.pow(0.001, dt);
+          }
+          if (best <= (p.charId === 'mage' ? 340 : 90)) triggerPvpSkill(p, 'atk');
+          if (best <= 145 && p.s1Cooldown <= 0 && Math.random() < dt * 1.45) triggerPvpSkill(p, 's1');
+          if (best <= 290 && p.s2Cooldown <= 0 && Math.random() < dt * 1.15) triggerPvpSkill(p, 's2');
+          if (p.dashCooldown <= 0 && Math.random() < dt * 0.65) triggerPvpSkill(p, 'dash');
+        }
+      } else {
+        const inp = readPlayerInput(p);
+        const dir = (inp.right ? 1 : 0) - (inp.left ? 1 : 0);
+        if (p.dashTimer <= 0) {
+          if (dir !== 0 && p.attackTimer <= 0.08) {
+            p.vx = dir * spd;
+            p.facing = dir;
+          } else if (dir === 0 && p.attackTimer <= 0.05) {
+            p.vx *= Math.pow(0.001, dt);
+            if (Math.abs(p.vx) < 4) p.vx = 0;
+          }
+        }
+        if (inp.jump && p.grounded && p.charId !== 'golem' && p.batFormTimer <= 0) { p.vy = -510; p.grounded = false; }
+        if (inp.atk || inp.atkHold) triggerPvpSkill(p, 'atk');
+        if (inp.s1) triggerPvpSkill(p, 's1');
+        if (inp.s2 || inp.s2Hold) triggerPvpSkill(p, 's2');
+        if (inp.dash) triggerPvpSkill(p, 'dash');
+      }
+
+      if (p.batFormTimer > 0) {
+        let vDir = 0;
+        if (!p.isAI) {
+          if (keys.has('KeyW') || keys.has('ArrowUp') || keys.has('Space')) vDir -= 1;
+          if (keys.has('KeyS') || keys.has('ArrowDown')) vDir += 1;
+        }
+        p.vy = vDir !== 0 ? vDir * 240 : (-58 - p.y) * 2.5;
+        p.x += p.vx * dt;
+        p.y = Math.max(-240, Math.min(0, p.y + p.vy * dt));
+      } else {
+        p.vy += GRAVITY * dt;
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        if (p.y >= 0) { p.y = 0; p.vy = 0; p.grounded = true; }
+      }
+      p.x = Math.max(-PVP_HALF + 28, Math.min(PVP_HALF - 28, p.x));
+
+      if (p.dashTimer > 0) p.anim = 'dash';
+      else if (p.attackTimer > 0) p.anim = 'attack';
+      else if (!p.grounded && p.batFormTimer <= 0) p.anim = p.vy < 0 ? 'jump' : 'fall';
+      else if (Math.abs(p.vx) > 8) {
+        p.anim = 'run';
+        if (p.grounded && Math.random() < dt * 7) spawnDust(p.x - p.facing * 8, 0, 1, -p.facing * 20);
+      } else {
+        p.anim = 'idle';
+      }
+
+      // Weapon swing / idle / run-drag animations (matches normal mode exactly)
+      if (p.charId === 'berserker') {
+        const easeIO = (u) => u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2;
+        const easeOut = (u) => 1 - Math.pow(1 - u, 3);
+        if (p.attackTimer > 0) {
+          const prog = 1 - Math.max(0, p.attackTimer / Math.max(0.01, p.attackDuration));
+          if (p.attackPhase === 1) {
+            if (prog < 0.26) p.swingAngle = 2.1 - easeIO(prog / 0.26) * 4.45;
+            else if (prog < 0.62) p.swingAngle = -2.35 + easeOut((prog - 0.26) / 0.36) * 3.32;
+            else p.swingAngle = 0.97 + easeIO((prog - 0.62) / 0.38) * 0.14;
+          } else if (p.attackPhase === 2) {
+            if (prog < 0.22) p.swingAngle = 1.05 + easeIO(prog / 0.22) * 0.25;
+            else if (prog < 0.58) p.swingAngle = 1.30 - easeOut((prog - 0.22) / 0.36) * 3.82;
+            else p.swingAngle = -2.52 - easeIO((prog - 0.58) / 0.42) * 0.24;
+          } else if (p.attackPhase === 3) {
+            if (prog < 0.36) p.swingAngle = -2.70 - easeIO(prog / 0.36) * 0.32;
+            else if (prog < 0.66) p.swingAngle = -3.02 + easeOut((prog - 0.36) / 0.30) * 4.10;
+            else p.swingAngle = 1.08 + easeIO((prog - 0.66) / 0.34) * 0.28;
+            if (prog >= 0.40 && !p._slammed3) {
+              p._slammed3 = true;
+              state.shake = Math.max(state.shake || 0, 5.5);
+              spawnDust(p.x + p.facing * 46, 0, 8, p.facing);
+            }
+          } else if (p.attackPhase === 4) {
+            const spinEase = prog < 0.5 ? 2 * prog * prog : 1 - Math.pow(-2 * prog + 2, 2) / 2;
+            p.swingAngle = -1.2 + spinEase * Math.PI * 6;
+          } else if (p.attackPhase === 5) {
+            p.swingAngle = prog < 0.28 ? -2.6 + easeIO(prog / 0.28) * -0.25 : -2.85 + easeOut((prog - 0.28) / 0.72) * 3.7;
+          }
+        } else {
+          p._slammed3 = false;
+          if (p.anim === 'run' && p.grounded) {
+            p.swingAngle = 2.66 + Math.sin(p.animTime * 16) * 0.03;
+            if (Math.random() < dt * 42) {
+              const tipX = p.x - p.facing * 54;
+              const col = Math.random() < 0.35 ? '#ffffff' : (Math.random() < 0.65 ? '#fde047' : '#f97316');
+              state.particles.push({
+                x: tipX, y: -1,
+                vx: -p.facing * (45 + Math.random() * 115),
+                vy: -28 - Math.random() * 92,
+                life: 0.14 + Math.random() * 0.14,
+                maxLife: 0.28, color: col,
+                size: Math.random() < 0.4 ? 2 : 3, gravity: 340
+              });
+            }
+          } else {
+            p.swingAngle = 2.46 + Math.sin(p.animTime * 2.8) * 0.035;
+          }
+        }
+      }
+    }
+
+    for (let i = state.pvpProjectiles.length - 1; i >= 0; i--) {
+      const pr = state.pvpProjectiles[i];
+      pr.x += pr.vx * dt;
+      pr.rot = (pr.rot || 0) + dt * (pr.vx >= 0 ? 10 : -10);
+      pr.life -= dt;
+      if (pr.kind === 'fire' && Math.random() < dt * 24) {
+        spawnParticles(pr.x - Math.sign(pr.vx) * 6, pr.y + (Math.random() - 0.5) * 6, 1, '#fb923c', 30, 0.2, 2, -20);
+      }
+      let hit = false;
+      for (const t of state.players) {
+        if (t.alive && t.team !== pr.team && Math.abs(t.x - pr.x) <= 26 && Math.abs((t.y - 24) - pr.y) <= 40) {
+          pvpHitTarget(pr.owner, t, pr.dmg, (pr.vx >= 0 ? 1 : -1) * (pr.kind === 'boulder' ? 230 : 165));
+          hit = true;
+          break;
+        }
+      }
+      if (hit || pr.life <= 0 || Math.abs(pr.x) > PVP_HALF + 40) state.pvpProjectiles.splice(i, 1);
+    }
+
+    for (let i = state.lightningBolts.length - 1; i >= 0; i--) {
+      state.lightningBolts[i].life -= dt;
+      if (state.lightningBolts[i].life <= 0) state.lightningBolts.splice(i, 1);
+    }
+    for (let i = state.frostRings.length - 1; i >= 0; i--) {
+      state.frostRings[i].life -= dt;
+      if (state.frostRings[i].life <= 0) state.frostRings.splice(i, 1);
+    }
+
+    const blueAlive = state.players.some(p => p.team === 'blue' && p.alive);
+    const redAlive = state.players.some(p => p.team === 'red' && p.alive);
+    if (!blueAlive || !redAlive) {
+      state.pvpRoundOver = true;
+      state.pvpRoundTimer = 2.2;
+      if (blueAlive) {
+        state.pvpScoreBlue++;
+        showBanner('청팀 승리! (+1점)', 2.1);
+      } else {
+        state.pvpScoreRed++;
+        showBanner('적팀 승리! (+1점)', 2.1);
+      }
+      sfx.waveClear();
+    }
+
+    const alive = state.players.filter(p => p.alive);
+    if (alive.length > 0) {
+      const targetX = state.players[0] && state.players[0].alive ? state.players[0].x : alive[0].x;
+      state.camera.x += (targetX * 0.65 - state.camera.x) * Math.min(1, dt * 6);
+    }
+  }
+
+  function drawPvpTorch(x, y, colA, colB, t, big) {
+    const s = big ? 1.45 : 1.0;
+    const flick = Math.sin(t * 14 + x * 0.13) * 0.14 + Math.cos(t * 23 + x * 0.07) * 0.08;
+    const rad = (big ? 96 : 62) * (1 + flick * 0.5);
+    const g = ctx.createRadialGradient(x, y - 12 * s, 2, x, y - 12 * s, rad);
+    g.addColorStop(0, colA + '0.32)');
+    g.addColorStop(0.5, colA + '0.11)');
+    g.addColorStop(1, colA + '0)');
+    ctx.fillStyle = g;
+    ctx.beginPath(); ctx.arc(x, y - 12 * s, rad, 0, Math.PI * 2); ctx.fill();
+
+    // Iron sconce / brazier bowl
+    pxRect(x - 6 * s, y, 12 * s, 6 * s, '#1f2937');
+    pxRect(x - 4 * s, y + 6 * s, 8 * s, 7 * s, '#111827');
+    pxRect(x - 8 * s, y - 3 * s, 16 * s, 4 * s, '#374151');
+    // Layered pixel flame
+    const fh = (12 + Math.sin(t * 16 + x) * 3) * s;
+    pxRect(x - 5 * s, y - fh, 10 * s, fh, colB);
+    pxRect(x - 3 * s, y - fh * 1.18, 6 * s, fh * 0.72, '#fb923c');
+    pxRect(x - 2 * s, y - fh * 0.65, 4 * s, fh * 0.52, '#fef08a');
+  }
+
+  function renderPvpScene() {
+    const w = state.viewW, h = state.viewH;
+    const t = state.time || 0;
+    ctx.save();
+
+    // 1. Dramatic midnight colosseum sky gradient
+    const sky = ctx.createLinearGradient(0, 0, 0, h * 0.76);
+    sky.addColorStop(0, '#040610');
+    sky.addColorStop(0.45, '#0b1224');
+    sky.addColorStop(1, '#182036');
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, w, h);
+
+    // Subtle twinkling stars (screen-space)
+    for (let i = 0; i < 42; i++) {
+      const sx = ((i * 197 + 43) % w);
+      const sy = ((i * 89 + 19) % Math.max(80, Math.round(h * 0.42)));
+      const a = 0.25 + 0.55 * (0.5 + 0.5 * Math.sin(t * (1.2 + (i % 4) * 0.5) + i * 2.1));
+      ctx.fillStyle = i % 7 === 0 ? `rgba(254,240,138,${a.toFixed(2)})` : `rgba(226,232,240,${a.toFixed(2)})`;
+      ctx.fillRect(sx, sy, i % 5 === 0 ? 3 : 2, i % 5 === 0 ? 3 : 2);
+    }
+
+    // Layered pixel crescent moon + soft halo
+    const moonX = Math.round(w * 0.79), moonY = Math.round(h * 0.14);
+    const mg = ctx.createRadialGradient(moonX, moonY, 8, moonX, moonY, 92);
+    mg.addColorStop(0, 'rgba(226,232,240,0.22)');
+    mg.addColorStop(1, 'rgba(226,232,240,0)');
+    ctx.fillStyle = mg;
+    ctx.beginPath(); ctx.arc(moonX, moonY, 92, 0, Math.PI * 2); ctx.fill();
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(moonX, moonY, 24, -0.35 * Math.PI, 0.92 * Math.PI, false);
+    ctx.quadraticCurveTo(moonX + 10, moonY - 4, moonX + 24 * Math.cos(-0.35 * Math.PI), moonY + 24 * Math.sin(-0.35 * Math.PI));
+    ctx.closePath();
+    ctx.fillStyle = '#e2e8f0';
+    ctx.fill();
+    ctx.restore();
+
+    const groundY = Math.round(h * 0.74);
+    const zoom = state.camera.zoom || 1.0;
+    const maxCam = Math.max(0, (PVP_HALF + 32) - (w * 0.5) / zoom);
+    const camX = Math.max(-maxCam, Math.min(maxCam, state.camera.x));
+    const shkX = state.shake > 0 ? (Math.random() - 0.5) * state.shake : 0;
+    const shkY = state.shake > 0 ? (Math.random() - 0.5) * state.shake * 0.7 : 0;
+    ctx.translate(Math.round(w * 0.5 - camX * zoom + shkX), Math.round(groundY + shkY));
+    ctx.scale(zoom, zoom);
+
+    // 2. Distant mountain ridges & outer colosseum silhouette
+    ctx.fillStyle = '#0c1222';
+    ctx.beginPath();
+    ctx.moveTo(-PVP_HALF - 900, -210);
+    for (let x = -PVP_HALF - 800; x <= PVP_HALF + 800; x += 110) {
+      const peak = 285 + Math.round(Math.sin(x * 0.008) * 34 + Math.cos(x * 0.019) * 22);
+      ctx.lineTo(x, -peak);
+    }
+    ctx.lineTo(PVP_HALF + 900, -210);
+    ctx.closePath();
+    ctx.fill();
+
+    // Distant curved outer colosseum tier arches
+    ctx.fillStyle = '#111829';
+    ctx.fillRect(-PVP_HALF - 600, -268, (PVP_HALF + 600) * 2, 56);
+    for (let x = -PVP_HALF - 520; x <= PVP_HALF + 520; x += 68) {
+      pxRect(x, -256, 36, 40, '#070b15');
+      pxRect(x + 6, -262, 24, 8, '#070b15');
+    }
+
+    // 3. Main Arena Masonry Back Wall
+    const wallTop = -218;
+    const wallGrad = ctx.createLinearGradient(0, wallTop, 0, 0);
+    wallGrad.addColorStop(0, '#1e2536');
+    wallGrad.addColorStop(0.55, '#171d2b');
+    wallGrad.addColorStop(1, '#101520');
+    ctx.fillStyle = wallGrad;
+    ctx.fillRect(-PVP_HALF - 900, wallTop, (PVP_HALF + 900) * 2, -wallTop);
+
+    // Subtle stone brick course lines
+    ctx.fillStyle = 'rgba(0,0,0,0.28)';
+    for (let y = wallTop + 22; y < 0; y += 22) {
+      ctx.fillRect(-PVP_HALF - 900, y, (PVP_HALF + 900) * 2, 2);
+      const off = ((y / 22) % 2) * 26;
+      for (let x = -PVP_HALF - 260 + off; x <= PVP_HALF + 260; x += 52) {
+        ctx.fillRect(x, y - 22, 2, 22);
+      }
+    }
+    // Weathered top ledge + battlements (merlons)
+    pxRect(-PVP_HALF - 900, wallTop - 8, (PVP_HALF + 900) * 2, 10, '#2c3549');
+    pxRect(-PVP_HALF - 900, wallTop - 10, (PVP_HALF + 900) * 2, 3, '#475569');
+    for (let x = -PVP_HALF - 240; x <= PVP_HALF + 240; x += 56) {
+      const tint = x < -40 ? '#2b3e63' : (x > 40 ? '#502930' : '#4a4332');
+      pxRect(x, wallTop - 26, 32, 18, '#1e2536');
+      pxRect(x, wallTop - 26, 32, 4, tint);
+    }
+
+    // 4. Recessed Gothic Stone Arches & Iron Grilles
+    const archPositions = [-430, -255, -110, 110, 255, 430];
+    for (const ax of archPositions) {
+      const isBlue = ax < 0;
+      pxRect(ax - 28, -168, 56, 168, '#0f1420');
+      pxRect(ax - 20, -180, 40, 16, '#0f1420');
+      pxRect(ax - 32, -168, 5, 168, '#283247');
+      pxRect(ax + 27, -168, 5, 168, '#283247');
+      // Subtle stained-glass inner glow slit
+      pxRect(ax - 5, -158, 10, 88, isBlue ? 'rgba(59,130,246,0.22)' : 'rgba(239,68,68,0.22)');
+      // Iron grate vertical bars
+      for (let bx = ax - 18; bx <= ax + 18; bx += 9) {
+        pxRect(bx, -164, 2, 164, '#1b2232');
+      }
+      pxRect(ax - 26, -110, 52, 3, '#252f44');
+      pxRect(ax - 26, -54, 52, 3, '#252f44');
+    }
+
+    // 5. Center Grand Duel Monument & Crest
+    pxRect(-34, -206, 68, 206, '#212735');
+    pxRect(-28, -200, 56, 200, '#141925');
+    pxRect(-38, -210, 76, 8, '#3b4252');
+    // Golden diamond emblem
+    ctx.save();
+    ctx.translate(0, -134);
+    ctx.rotate(Math.PI / 4);
+    pxRect(-20, -20, 40, 40, '#854d0e');
+    pxRect(-15, -15, 30, 30, '#eab308');
+    pxRect(-9, -9, 18, 18, '#141925');
+    pxRect(-4, -4, 8, 8, '#fef08a');
+    ctx.restore();
+    // Subtle vertical duel line
+    const cg = ctx.createLinearGradient(0, -104, 0, 0);
+    cg.addColorStop(0, 'rgba(250,204,21,0.48)');
+    cg.addColorStop(1, 'rgba(250,204,21,0.08)');
+    ctx.fillStyle = cg;
+    ctx.fillRect(-2, -104, 4, 104);
+
+    // 6. Waving Team Banners
+    const bannerXs = [-430, -255, -110, 110, 255, 430];
+    bannerXs.forEach((bx, idx) => {
+      const isBlue = bx < 0;
+      const sway = Math.sin(t * 3.1 + idx * 1.1) * 3;
+      const mainCol = isBlue ? '#1d4ed8' : '#b91c1c';
+      const hiCol = isBlue ? '#3b82f6' : '#ef4444';
+      // Gold crossbar
+      pxRect(bx - 18, -196, 36, 5, '#ca8a04');
+      pxRect(bx - 21, -198, 4, 9, '#fef08a');
+      pxRect(bx + 17, -198, 4, 9, '#fef08a');
+      // Banner body (swallowtail)
+      ctx.fillStyle = mainCol;
+      ctx.beginPath();
+      ctx.moveTo(bx - 14, -191);
+      ctx.lineTo(bx + 14, -191);
+      ctx.lineTo(bx + 14 + sway, -126);
+      ctx.lineTo(bx + sway * 1.1, -142);
+      ctx.lineTo(bx - 14 + sway, -126);
+      ctx.closePath();
+      ctx.fill();
+      // Inner trim stripe + crest dot
+      pxRect(bx - 8 + sway * 0.35, -184, 16, 42, hiCol);
+      pxRect(bx - 3 + sway * 0.45, -172, 6, 18, '#fef08a');
+      pxRect(bx - 7 + sway * 0.45, -166, 14, 5, '#fef08a');
+    });
+
+    // 7. Flickering Wall Torches
+    [-345, -182, -56, 56, 182, 345].forEach((tx) => {
+      drawPvpTorch(tx, -138, 'rgba(249,115,22,', '#ea580c', t, false);
+    });
+
+    // 8. Textured Stone Flagstone Floor
+    const floorGrad = ctx.createLinearGradient(0, 0, 0, 260);
+    floorGrad.addColorStop(0, '#273043');
+    floorGrad.addColorStop(0.2, '#1a2232');
+    floorGrad.addColorStop(1, '#090d16');
+    ctx.fillStyle = floorGrad;
+    ctx.fillRect(-PVP_HALF - 900, 0, (PVP_HALF + 900) * 2, 420);
+
+    // Team-tinted floor ambient glow
+    const blueGlow = ctx.createLinearGradient(-PVP_HALF, 0, -80, 0);
+    blueGlow.addColorStop(0, 'rgba(59,130,246,0.22)');
+    blueGlow.addColorStop(1, 'rgba(59,130,246,0)');
+    ctx.fillStyle = blueGlow;
+    ctx.fillRect(-PVP_HALF, 0, PVP_HALF - 80, 26);
+
+    const redGlow = ctx.createLinearGradient(80, 0, PVP_HALF, 0);
+    redGlow.addColorStop(0, 'rgba(239,68,68,0)');
+    redGlow.addColorStop(1, 'rgba(239,68,68,0.22)');
+    ctx.fillStyle = redGlow;
+    ctx.fillRect(80, 0, PVP_HALF - 80, 26);
+
+    // Crisp curb highlight & staggered cobblestones
+    pxRect(-PVP_HALF, 0, PVP_HALF * 2, 4, '#64748b');
+    pxRect(-PVP_HALF, 4, PVP_HALF * 2, 3, '#334155');
+    for (let x = -PVP_HALF; x <= PVP_HALF - 40; x += 48) {
+      pxRect(x, 12, 44, 16, '#232c3d');
+      pxRect(x, 12, 44, 2, '#3c485e');
+      pxRect(x + 22, 32, 44, 16, '#1c2433');
+      pxRect(x + 22, 32, 44, 2, '#303b4f');
+    }
+    // Subtle center floor circle mark
+    ctx.fillStyle = 'rgba(250,204,21,0.18)';
+    ctx.fillRect(-62, 1, 124, 3);
+    pxRect(-3, 0, 6, 12, '#eab308');
+
+    // 9. Left & Right Iron Portcullis Spawn Gatehouses + Big Braziers
+    [-PVP_HALF - 34, PVP_HALF].forEach((gx, idx) => {
+      const isLeft = idx === 0;
+      const trim = isLeft ? '#3b82f6' : '#ef4444';
+      const darkTrim = isLeft ? '#1e3a8a' : '#7f1d1d';
+      pxRect(gx, -228, 34, 228, '#1f2637');
+      pxRect(gx + (isLeft ? 28 : 0), -228, 6, 228, trim);
+      pxRect(gx - 4, -236, 42, 12, '#334155');
+      pxRect(gx + 6, -158, 22, 158, '#0b0f19');
+      for (let by = -142; by < 0; by += 22) pxRect(gx + 6, by, 22, 3, '#252f44');
+      pxRect(gx + 6, -158, 22, 8, darkTrim);
+      drawPvpTorch(gx + 17, -242, isLeft ? 'rgba(59,130,246,' : 'rgba(239,68,68,', isLeft ? '#2563eb' : '#dc2626', t, true);
+    });
+
+    // 10. Ground drop shadows + Players + Overhead HP/OverHP bars
+    for (const p of state.players) {
+      if (p.alive) {
+        const shW = Math.max(18, 38 + p.y * 0.12);
+        const shA = Math.max(0.12, 0.42 + p.y * 0.0014);
+        ctx.fillStyle = `rgba(0,0,0,${shA.toFixed(2)})`;
+        ctx.beginPath(); ctx.ellipse(p.x, 2, shW * 0.5, 5, 0, 0, Math.PI * 2); ctx.fill();
+      }
+      renderPlayer(p);
+      if (p.alive) {
+        const barW = 40;
+        const pct = Math.max(0, Math.min(1, p.hp / Math.max(1, p.maxHp)));
+        const overPct = Math.max(0, Math.min(1, (p.overHp || 0) / Math.max(1, p.maxHp)));
+        const by = p.y - (p.charId === 'golem' ? 76 : 64);
+        pxRect(p.x - barW / 2, by, barW, 6, '#090d16');
+        pxRect(p.x - barW / 2 + 1, by + 1, Math.round((barW - 2) * pct), 4, p.team === 'blue' ? '#3b82f6' : '#ef4444');
+        if (overPct > 0) {
+          pxRect(p.x - barW / 2 + 1, by - 3, Math.round((barW - 2) * overPct), 3, '#facc15');
+        }
+      }
+    }
+
+    // 11. Enhanced PVP Projectiles (fire, boulder, sword wave)
+    for (const pr of state.pvpProjectiles) {
+      if (pr.kind === 'boulder') {
+        ctx.save();
+        ctx.translate(pr.x, pr.y);
+        ctx.rotate(pr.rot || 0);
+        pxRect(-11, -9, 22, 18, pr.lava ? '#7c2d12' : '#44403c');
+        pxRect(-8, -7, 16, 12, pr.lava ? '#ea580c' : '#78716c');
+        pxRect(-4, -5, 8, 5, pr.lava ? '#fde047' : '#a8a29e');
+        ctx.restore();
+      } else if (pr.kind === 'wave') {
+        ctx.save();
+        ctx.translate(pr.x, pr.y);
+        const dir = pr.vx >= 0 ? 1 : -1;
+        ctx.scale(dir, 1);
+        ctx.strokeStyle = pr.team === 'blue' ? 'rgba(56,189,248,0.85)' : 'rgba(251,113,133,0.85)';
+        ctx.lineWidth = 7;
+        ctx.beginPath(); ctx.arc(-10, 0, 24, -1.05, 1.05); ctx.stroke();
+        ctx.strokeStyle = '#fefce8';
+        ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.arc(-10, 0, 24, -0.85, 0.85); ctx.stroke();
+        ctx.restore();
+      } else {
+        const fg = ctx.createRadialGradient(pr.x, pr.y, 2, pr.x, pr.y, 18);
+        fg.addColorStop(0, 'rgba(254,240,138,0.85)');
+        fg.addColorStop(0.5, 'rgba(249,115,22,0.55)');
+        fg.addColorStop(1, 'rgba(249,115,22,0)');
+        ctx.fillStyle = fg;
+        ctx.beginPath(); ctx.arc(pr.x, pr.y, 18, 0, Math.PI * 2); ctx.fill();
+        pxRect(pr.x - 8, pr.y - 6, 16, 12, '#ea580c');
+        pxRect(pr.x - 4, pr.y - 3, 8, 6, '#fef08a');
+      }
+    }
+
+    // 12. Jagged Lightning Bolts & Shockwave Rings
+    for (const b of state.lightningBolts) {
+      const alpha = Math.max(0, b.life / (b.maxLife || 0.34));
+      ctx.save();
+      ctx.strokeStyle = `rgba(125,211,252,${(alpha * 0.65).toFixed(2)})`;
+      ctx.lineWidth = 10;
+      ctx.beginPath();
+      ctx.moveTo(b.x, -290);
+      ctx.lineTo(b.x - 10, -210);
+      ctx.lineTo(b.x + 12, -135);
+      ctx.lineTo(b.x - 7, -65);
+      ctx.lineTo(b.x, 0);
+      ctx.stroke();
+      ctx.strokeStyle = `rgba(254,252,232,${alpha.toFixed(2)})`;
+      ctx.lineWidth = 4;
+      ctx.stroke();
+      ctx.restore();
+    }
+    for (const fr of state.frostRings) {
+      const prog = 1 - fr.life / fr.maxLife;
+      const rad = fr.r * (0.2 + prog * 0.85);
+      const col = fr.color === 'bomb' ? '249,115,22' : '125,211,252';
+      ctx.strokeStyle = `rgba(${col},${((1 - prog) * 0.9).toFixed(2)})`;
+      ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.arc(fr.x, -12, rad, 0, Math.PI * 2); ctx.stroke();
+      ctx.fillStyle = `rgba(${col},${((1 - prog) * 0.16).toFixed(2)})`;
+      ctx.fill();
+    }
+
+    // 13. Particles & Floating Damage Numbers
+    for (const pt of state.particles) {
+      pxRect(pt.x, pt.y, pt.size, pt.size, pt.color);
+    }
+    for (const ft of state.floatTexts) {
+      ctx.font = ft.big ? 'bold 16px monospace' : 'bold 12px monospace';
+      ctx.textAlign = 'center';
+      ctx.fillStyle = 'rgba(0,0,0,0.65)';
+      ctx.fillText(ft.text, ft.x + 1, ft.y + 1);
+      ctx.fillStyle = ft.color;
+      ctx.fillText(ft.text, ft.x, ft.y);
+    }
+
+    ctx.restore();
+
+    // 14. Subtle arena vignette for crisp cinematic framing
+    const vig = ctx.createRadialGradient(w * 0.5, h * 0.55, w * 0.25, w * 0.5, h * 0.55, w * 0.72);
+    vig.addColorStop(0, 'rgba(0,0,0,0)');
+    vig.addColorStop(1, 'rgba(0,0,0,0.38)');
+    ctx.fillStyle = vig;
+    ctx.fillRect(0, 0, w, h);
+  }
+
+  const btnEnterPvp = document.getElementById('btn-enter-pvp');
+  if (btnEnterPvp) btnEnterPvp.addEventListener('click', () => { renderPvpSetup(); setPhase('pvp_setup'); });
+  const btnPvpBack = document.getElementById('btn-pvp-back');
+  if (btnPvpBack) btnPvpBack.addEventListener('click', () => setPhase('title'));
+  const btnPvpStart = document.getElementById('btn-pvp-start');
+  if (btnPvpStart) btnPvpStart.addEventListener('click', () => startPvpMatch());
+
+  const btnStartNorm = document.getElementById('btn-start-game');
+  if (btnStartNorm) btnStartNorm.addEventListener('click', () => { state.gameMode = 'normal'; });
 
   window.onload = () => {
     resize();
